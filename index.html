@@ -107,6 +107,23 @@
   .stat-num{font-size:24px; font-weight:800; color:var(--ink);}
   .stat-num.pos{color:var(--verdigris-deep);}
   .stat-num.neg{color:var(--danger);}
+  /* بطاقات لوحة التحكم المطوية: العنوان فقط، والمبلغ يظهر عند الضغط */
+  .stats-grid.cols-4{grid-template-columns:repeat(4,1fr);}
+  .stats-fold{align-items:start;}
+  .stat-fold{font:inherit; color:inherit; text-align:start; cursor:pointer; width:100%; display:block; padding:16px 18px;}
+  .stat-fold .stat-label{display:flex; align-items:center; gap:8px; margin:0; font-size:14.5px; font-weight:700; color:var(--ink); white-space:nowrap;}
+  .stat-fold .stat-label::after{content:'▾'; margin-inline-start:auto; font-size:13px; color:var(--text-dim); transform:rotate(90deg); transition:transform .2s;}
+  .stat-fold .stat-num{display:none;}
+  .stat-fold[aria-expanded="true"]{border-color:var(--stat-color, var(--brass));}
+  .stat-fold[aria-expanded="true"] .stat-label::after{transform:none; color:var(--brass-deep);}
+  .stat-fold[aria-expanded="true"] .stat-num{display:block; margin-top:10px;}
+  .stat-fold:focus-visible{outline:2px solid var(--brass); outline-offset:2px;}
+  @media (prefers-reduced-motion:reduce){ .stat-fold .stat-label::after{transition:none;} }
+  .topbar-side{display:flex; align-items:center; gap:8px; flex-wrap:wrap;}
+  .cust-chip{display:inline-flex; align-items:center; gap:6px; font-size:13px; color:var(--ink); background:var(--marble); padding:5px 11px; border-radius:20px; border:1px solid var(--line);}
+  .cust-chip svg{width:16px; height:16px; color:var(--brass-deep);}
+  .cust-chip b{font-weight:800;}
+  @media (max-width:700px){ .stats-grid.stats-fold{grid-template-columns:repeat(2,1fr) !important; gap:10px;} .stat-fold{padding:13px 14px;} .stat-fold .stat-label{font-size:13.5px;} }
 
   .panel{
     background:var(--marble); border:1px solid var(--line); border-radius:var(--radius);
@@ -749,30 +766,25 @@
     <section class="view active" id="view-dashboard">
       <div class="topbar">
         <h1>لوحة التحكم</h1>
-        <div class="date-badge" id="todayDate"></div>
+        <div class="topbar-side">
+          <div class="cust-chip" title="عدد الزبائن" aria-label="عدد الزبائن"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><circle cx="17" cy="9" r="2.6"/><path d="M16.5 14.6c2.6.2 4.4 1.9 5 5"/></svg><b id="statCustomers">0</b></div>
+          <div class="date-badge" id="todayDate"></div>
+        </div>
       </div>
 
-      <div class="stats-grid cols-5">
-        <div class="stat-card" style="--stat-color:var(--verdigris)">
-          <div class="stat-label">إجمالي المقبوضات</div>
-          <div class="stat-num pos" id="statIncome">0 دج</div>
-        </div>
-        <div class="stat-card" style="--stat-color:var(--brass)">
-          <div class="stat-label">العمولة (<span id="statCommissionPercent">10</span>%)</div>
-          <div class="stat-num neg" id="statCommission">0 دج</div>
-        </div>
-        <div class="stat-card" style="--stat-color:var(--danger)">
-          <div class="stat-label">إجمالي المصاريف</div>
-          <div class="stat-num neg" id="statExpenses">0 دج</div>
-        </div>
-        <div class="stat-card" style="--stat-color:var(--brass)">
-          <div class="stat-label">الرصيد الصافي</div>
-          <div class="stat-num" id="statBalance">0 دج</div>
-        </div>
-        <div class="stat-card" style="--stat-color:var(--ink)">
-          <div class="stat-label">عدد الزبائن</div>
-          <div class="stat-num" id="statCustomers">0</div>
-        </div>
+      <div class="stats-grid stats-fold cols-3">
+        <button type="button" class="stat-card stat-fold" style="--stat-color:var(--verdigris)" aria-expanded="false">
+          <span class="stat-label"><span>إجمالي المقبوضات</span></span>
+          <span class="stat-num pos" id="statIncome">0 دج</span>
+        </button>
+        <button type="button" class="stat-card stat-fold" style="--stat-color:var(--danger)" aria-expanded="false">
+          <span class="stat-label"><span>إجمالي المصاريف</span></span>
+          <span class="stat-num neg" id="statExpenses">0 دج</span>
+        </button>
+        <button type="button" class="stat-card stat-fold" style="--stat-color:var(--brass)" aria-expanded="false">
+          <span class="stat-label"><span>الرصيد الصافي</span></span>
+          <span class="stat-num" id="statBalance">0 دج</span>
+        </button>
       </div>
 
       <div class="panel">
@@ -950,10 +962,9 @@
         <table style="margin-top:12px;">
           <tr><td>إجمالي مبالغ الوصولات (المجموع الكلي للفواتير)</td><td id="repTotalInvoiced">0 دج</td></tr>
           <tr><td>إجمالي المقبوضات فعليًا (الدفعات)</td><td id="repTotalCollected">0 دج</td></tr>
-          <tr><td>العمولة (<span id="repCommissionPercent">10</span>%)</td><td id="repCommission" style="color:var(--danger);">0 دج</td></tr>
           <tr><td>إجمالي المتبقي على الزبائن (ديون)</td><td id="repTotalDue">0 دج</td></tr>
           <tr><td>إجمالي المصاريف</td><td id="repTotalExp">0 دج</td></tr>
-          <tr style="font-weight:800;"><td>الرصيد الصافي (المقبوضات − العمولة − المصاريف)</td><td id="repNet">0 دج</td></tr>
+          <tr style="font-weight:800;"><td>الرصيد الصافي (المقبوضات − المصاريف)</td><td id="repNet">0 دج</td></tr>
         </table>
       </details>
       <details class="panel top-sales" id="topSalesBox">
@@ -1130,10 +1141,6 @@
         <div class="field">
           <label>Email</label>
           <input type="text" id="setEmail">
-        </div>
-        <div class="field">
-          <label>نسبة العمولة على المقبوضات (%)</label>
-          <input type="number" id="setCommissionPercent" min="0" max="100" step="0.5">
         </div>
         <div class="field">
           <label>شعار الشركة</label>
@@ -1568,7 +1575,7 @@ const DEFAULT_SETTINGS = {
   article: "16230240620",
   bank: "AL SALAM BANK 03801605325215600131",
   email: "miracus.2021@gmail.com",
-  commissionPercent: 10,
+  commissionPercent: 0,
   logo: LOGO_B64,
   lastDailyBackupDate: '',
   lastMobileBackupDate: ''
@@ -2362,7 +2369,6 @@ function fillSettingsForm(){
   document.getElementById('setArticle').value = settings.article || '';
   document.getElementById('setBank').value = settings.bank || '';
   document.getElementById('setEmail').value = settings.email || '';
-  document.getElementById('setCommissionPercent').value = (settings.commissionPercent !== undefined && settings.commissionPercent !== null) ? settings.commissionPercent : DEFAULT_SETTINGS.commissionPercent;
   document.getElementById('setLogoPreview').src = settings.logo;
   const user = firebase.auth().currentUser;
   document.getElementById('currentAdminEmail').textContent = user ? user.email : '—';
@@ -2409,7 +2415,6 @@ document.getElementById('btnSaveSettings').addEventListener('click', async ()=>{
   settings.article = document.getElementById('setArticle').value.trim();
   settings.bank = document.getElementById('setBank').value.trim();
   settings.email = document.getElementById('setEmail').value.trim();
-  settings.commissionPercent = Number(document.getElementById('setCommissionPercent').value) || 0;
   const preview = document.getElementById('setLogoPreview');
   if(preview.dataset.newlogo) settings.logo = preview.dataset.newlogo;
   await saveSettings();
@@ -2612,7 +2617,6 @@ function exportExcelReport(silent){
     const blank = ()=>add([{v:'', span:6}]);
 
     // الحسابات بنفس طريقة صفحة التقارير بالبرنامج
-    const commissionPercent = Number(settings.commissionPercent)||0;
     let totalIncomeInvoiced = 0, totalIncomePaid = 0, totalExpenses = 0;
     // الوصولات + المستندات اللي عليها دفعات (Devis / Facture proforma / Facture) — نفس حساب لوحة التحكم
     const xlPays = allDocPayments(), paidOf = d=>xlPays.filter(x=>x.d===d).reduce((s,x)=>s+(Number(x.p.amount)||0),0);
@@ -2620,20 +2624,19 @@ function exportExcelReport(silent){
       ...invoices.filter(i=>!i.cancelled).map(i=>({i, paid:paidOf(i)})).filter(x=>x.paid>0 || x.i.docType==='facture').map(({i,paid})=>({no:(i.docType==='facture'?'Facture ':(i.docType==='devis'?'Proforma ':'Devis '))+(i.no||''), date:i.date||'', name:i.clientName||'', total:Number(i.ttc!=null?i.ttc:i.total)||0, paid}))];
     xlDocs.forEach(x=>{ totalIncomeInvoiced += x.total; totalIncomePaid += x.paid; });
     expenses.forEach(e=>{ totalExpenses += Number(e.amount)||0; });
-    const commission = totalIncomePaid * commissionPercent/100;
-    const net = totalIncomePaid - commission - totalExpenses;
+    const net = totalIncomePaid - totalExpenses;
 
     add([{v: settings.companyName||'ميراكوس كنستريكسون', s:S.title, span:6}], 30);
     add([{v:`تقرير مالي — ${localDate().split('-').reverse().join('/')}`, s:S.sub, span:6}]);
     blank();
 
-    // ===== جدول الملخص: الدخل، المصروف، العمولة، الصافي =====
+    // ===== جدول الملخص: الدخل، المصروف، الصافي =====
     add([{v:'الملخص', s:S.section, span:6}], 24);
     add([{v:'البيان', s:S.head, span:4},{v:'المبلغ (دج)', s:S.head, span:2}], 22);
     const sumIncomeRow = rows.length+1;
     // الخلايا رح تتعبّى بالمعادلات بعد ما نعرف أرقام صفوف الجداول التحت
     const summaryIdx = rows.length;
-    add([]); add([]); add([]); add([]);
+    add([]); add([]); add([]);
     blank();
 
     // ===== قسم الدخل =====
@@ -2670,8 +2673,7 @@ function exportExcelReport(silent){
     const netPos = net >= 0;
     rows[summaryIdx]   = {height:22, cells:[{v:'الدخل (المقبوضات فعلياً)',s:S.txtR,span:4},{v:totalIncomePaid,s:S.num,span:2,f:`E${incTotRow}`}]};
     rows[summaryIdx+1] = {height:22, cells:[{v:'المصروف',s:S.txtR,span:4},{v:totalExpenses,s:S.num,span:2,f:`F${expTotRow}`}]};
-    rows[summaryIdx+2] = {height:22, cells:[{v:`العمولة (${commissionPercent}% من الدخل)`,s:S.txtR,span:4},{v:commission,s:S.numRed,span:2,f:`E${r1}*${commissionPercent}/100`}]};
-    rows[summaryIdx+3] = {height:26, cells:[{v:'الصافي (الدخل − العمولة − المصروف)',s:netPos?S.netPosLbl:S.netNegLbl,span:4},{v:net,s:netPos?S.netPosNum:S.netNegNum,span:2,f:`E${r1}-E${r3}-E${r2}`}]};
+    rows[summaryIdx+2] = {height:26, cells:[{v:'الصافي (الدخل − المصروف)',s:netPos?S.netPosLbl:S.netNegLbl,span:4},{v:net,s:netPos?S.netPosNum:S.netNegNum,span:2,f:`E${r1}-E${r2}`}]};
 
     const blob = buildXlsx(rows, [12, 13, 28, 15, 15, 15]);
     const url = URL.createObjectURL(blob);
@@ -6693,16 +6695,17 @@ window.addEventListener('afterprint', ()=>{
   document.querySelectorAll('.overlay.print-hide').forEach(o=>o.classList.remove('print-hide'));
 });
 
+// بطاقات لوحة التحكم المطوية: الضغط يفتح البطاقة ويغلقها، وتبدأ مطوية عند فتح البرنامج
+document.addEventListener('click', e=>{
+  const b = e.target.closest && e.target.closest('.stat-fold'); if(!b) return;
+  b.setAttribute('aria-expanded', b.getAttribute('aria-expanded')==='true' ? 'false' : 'true');
+});
 function renderDashboard(){
   const income = totalPaidAll();
   const expTotal = expenses.reduce((s,e)=>s+(Number(e.amount)||0),0);
-  const commissionPercent = Number(settings.commissionPercent)||0;
-  const commission = income * (commissionPercent/100);
   document.getElementById('statIncome').textContent = fmt(income);
-  document.getElementById('statCommissionPercent').textContent = commissionPercent;
-  document.getElementById('statCommission').textContent = fmt(commission);
   document.getElementById('statExpenses').textContent = fmt(expTotal);
-  const balance = income - commission - expTotal;
+  const balance = income - expTotal;
   const balEl = document.getElementById('statBalance');
   balEl.textContent = fmt(balance);
   balEl.className = 'stat-num ' + (balance>=0 ? 'pos':'neg');
@@ -6767,15 +6770,11 @@ function renderReports(){
   const totalCollected = totalPaidAll();
   const totalDue = workRows().reduce((s,r)=>s+Math.max(Number(r.remaining)||0,0),0);
   const totalExp = expenses.reduce((s,e)=>s+(Number(e.amount)||0),0);
-  const commissionPercent = Number(settings.commissionPercent)||0;
-  const commission = totalCollected * (commissionPercent/100);
   document.getElementById('repTotalInvoiced').textContent = fmt(totalInvoiced);
   document.getElementById('repTotalCollected').textContent = fmt(totalCollected);
-  document.getElementById('repCommissionPercent').textContent = commissionPercent;
-  document.getElementById('repCommission').textContent = fmt(commission);
   document.getElementById('repTotalDue').textContent = fmt(totalDue);
   document.getElementById('repTotalExp').textContent = fmt(totalExp);
-  document.getElementById('repNet').textContent = fmt(totalCollected - commission - totalExp);
+  document.getElementById('repNet').textContent = fmt(totalCollected - totalExp);
   try{ renderTopSales(); }catch(e){ console.error(e); }
 
   const byCat = {};
@@ -8282,13 +8281,12 @@ window.__stIn=st=>(Array.isArray(st)?st:[]).map(r=>Array.isArray(r)?r:[r&&r.k,r&
         const paid=totalPaidAll(inP);
         const rem=rs.reduce((x,r)=>x+n(r.remaining),0);
         const ex=(typeof expenses!=='undefined'?expenses:[]).filter(e=>inP(e.date)).reduce((x,e)=>x+n(e.amount),0);
-        const cp=n(settings.commissionPercent),com=paid*cp/100;
         const top=tsAggregate(rs.map(r=>({r,d:null}))).slice(0,6); // الكمية المباعة (مش عدد الوصولات)
         const js=(window.__ordersJobs||[]);const jm=js.filter(j=>inP(localDate(new Date(j.at))));
         const done=jm.filter(j=>['تم التنفيذ','جاهزة للاستلام','تم التسليم'].includes(j.status)).length,late=js.filter(j=>j.due&&!['تم التنفيذ','جاهزة للاستلام','تم التسليم'].includes(j.status)&&new Date(j.due+'T23:59')<Date.now()).length;
         const card=(t,v,c)=>`<div style="background:var(--marble-2,#f5ecdd);border-radius:10px;padding:10px 12px"><div style="font-size:12px;color:var(--text-dim)">${t}</div><div style="font-weight:800;font-size:17px;${c?'color:'+c:''}">${v}</div></div>`;
         pn.querySelector('[data-o]').innerHTML=`<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px">
-          ${card('عدد الوصولات',rs.length)}${card('مجموع الشغل',F(tot))}${card('المقبوض ب'+P,F(paid),'#1F8F55')}${card('الباقي على وصولات '+P,F(rem),'#A6453D')}${card('المصاريف',F(ex),'#A6453D')}${card('العمولة ('+cp+'%)',F(com),'#A6453D')}${card('الصافي (المقبوض − العمولة − المصاريف)',F(paid-com-ex),(paid-com-ex)<0?'#A6453D':'')}${card('طلبيات '+P,jm.length+' (منفّذة '+done+')')}${card('طلبيات متأخرة الآن',late,late?'#C0392B':'')}</div>
+          ${card('عدد الوصولات',rs.length)}${card('مجموع الشغل',F(tot))}${card('المقبوض ب'+P,F(paid),'#1F8F55')}${card('الباقي على وصولات '+P,F(rem),'#A6453D')}${card('المصاريف',F(ex),'#A6453D')}${card('الصافي (المقبوض − المصاريف)',F(paid-ex),(paid-ex)<0?'#A6453D':'')}${card('طلبيات '+P,jm.length+' (منفّذة '+done+')')}${card('طلبيات متأخرة الآن',late,late?'#C0392B':'')}</div>
           ${top.length?`<div style="margin-top:10px;font-size:13px"><b>أكتر المنتجات مبيعاً (الكمية):</b> ${top.map(t=>esc(t.name)+' ('+tsQtyText(t)+')').join(' · ')}</div>`:''}`;};
       ki.addEventListener('change',build);mi.addEventListener('change',build);
       // طباعة مباشرة من نفس الصفحة (بلا ما تفتح صفحة جديدة): نسخة مخفية عالشاشة وبتبيّن بالطباعة بس
